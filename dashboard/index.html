@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Security Monitoring Dashboard</title>
+    <meta name="description" content="AWS Cloud Security Monitoring Dashboard visualizing GuardDuty findings, CloudTrail alerts, and S3 misconfigurations.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>CloudSec<span class="highlight">Mon</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-triangle-exclamation"></i> GuardDuty Alerts
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-users-viewfinder"></i> IAM & Logins
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-hard-drive"></i> S3 Monitoring
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="system-status online">
+                    <div class="status-indicator"></div>
+                    <span>System Online</span>
+                </div>
+                <p class="aws-tier">AWS Free Tier Active</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-search">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" placeholder="Search events, IPs, or resources...">
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn notification-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="dashboard-title">
+                    <h1>Security Overview</h1>
+                    <p>Real-time monitoring of your AWS cloud environment.</p>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card glass-effect">
+                        <div class="kpi-icon threat-icon">
+                            <i class="fa-solid fa-bug"></i>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>GuardDuty Findings</h3>
+                            <p class="kpi-value">12</p>
+                            <span class="kpi-trend positive"><i class="fa-solid fa-arrow-down"></i> 4% from last week</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card glass-effect">
+                        <div class="kpi-icon login-icon">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>Failed Logins</h3>
+                            <p class="kpi-value warning-text">47</p>
+                            <span class="kpi-trend negative"><i class="fa-solid fa-arrow-up"></i> 12% from last week</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass-effect">
+                        <div class="kpi-icon s3-icon">
+                            <i class="fa-solid fa-bucket"></i>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>S3 Misconfigurations</h3>
+                            <p class="kpi-value">2</p>
+                            <span class="kpi-trend neutral"><i class="fa-solid fa-minus"></i> No change</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass-effect">
+                        <div class="kpi-icon lambda-icon">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="kpi-details">
+                            <h3>Lambda Invocations</h3>
+                            <p class="kpi-value">1,402</p>
+                            <span class="kpi-trend positive"><i class="fa-solid fa-check"></i> Healthy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-container glass-effect">
+                        <div class="chart-header">
+                            <h3>Suspicious Activity Trend (Last 7 Days)</h3>
+                        </div>
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container glass-effect">
+                        <div class="chart-header">
+                            <h3>Alerts by Source</h3>
+                        </div>
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts Table -->
+                <div class="recent-alerts glass-effect">
+                    <div class="table-header">
+                        <h3>Recent Security Alerts</h3>
+                        <button class="view-all-btn">View All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Severity</th>
+                                    <th>Time</th>
+                                    <th>Source</th>
+                                    <th>Event Name / Title</th>
+                                    <th>Resource / User</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alerts-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
